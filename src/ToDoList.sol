@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.9.0;
 
+// define task structure
+struct Task {
+  uint256 id;
+  string content;
+  bool isComplete;
+  uint256 timestamp;
+}
+
 contract ToDoList {
   // keep track of total tasks created
   uint256 private counter;
-
-  // define task structure
-  struct Task {
-    uint256 id;
-    string content;
-    bool isComplete;
-    uint256 timestamp;
-  }
 
   // define an address => array of tasks mapping
   mapping(address => Task[]) private Users;
