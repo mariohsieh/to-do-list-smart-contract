@@ -21,10 +21,10 @@ abstract contract ToDoListScriptBase is Script {
   /// @notice Logs a Task struct in a readable format.
   function _logTask(uint256 index, Task memory task) internal pure {
     console.log('Task index:', index);
-    console.log('  id:', task.id);
     console.log('  content:', task.content);
     console.log('  isComplete:', task.isComplete);
-    console.log('  timestamp:', task.timestamp);
+    console.log('  createdAt:', task.createdAt);
+    console.log('  updatedAt:', task.updatedAt);
   }
 }
 
@@ -92,5 +92,58 @@ contract GetTasks is ToDoListScriptBase {
       _logTask(i, tasks[i]);
     }
     return tasks;
+  }
+}
+
+contract ToggleStatus is ToDoListScriptBase {
+  /// @notice Toggles a task's completion status using TODO_LIST_ADDRESS and TASK_INDEX (defaults to 0).
+  function run() external {
+    address toDoListAddress = _getToDoListAddress();
+    uint256 taskIndex = vm.envOr('TASK_INDEX', uint256(0));
+    toggleStatus(toDoListAddress, taskIndex);
+  }
+
+  /// @notice Toggles a task's completion status on a deployed ToDoList contract.
+  function toggleStatus(address toDoListAddress, uint256 taskIndex) public {
+    vm.startBroadcast();
+    ToDoList(toDoListAddress).toggleStatus(taskIndex);
+    vm.stopBroadcast();
+    console.log('Toggled status for task index:', taskIndex);
+  }
+}
+
+contract UpdateTask is ToDoListScriptBase {
+  /// @notice Updates a task's content using TODO_LIST_ADDRESS, TASK_INDEX (defaults to 0), and TASK_CONTENT (defaults to "Updated Task").
+  function run() external {
+    address toDoListAddress = _getToDoListAddress();
+    uint256 taskIndex = vm.envOr('TASK_INDEX', uint256(0));
+    string memory content = vm.envOr('TASK_CONTENT', string('Updated Task'));
+    updateTask(toDoListAddress, taskIndex, content);
+  }
+
+  /// @notice Updates a task's content on a deployed ToDoList contract.
+  function updateTask(address toDoListAddress, uint256 taskIndex, string memory content) public {
+    vm.startBroadcast();
+    ToDoList(toDoListAddress).updateTask(taskIndex, content);
+    vm.stopBroadcast();
+    console.log('Updated task index:', taskIndex);
+    console.log('  content:', content);
+  }
+}
+
+contract DeleteTask is ToDoListScriptBase {
+  /// @notice Deletes a task by index using TODO_LIST_ADDRESS and TASK_INDEX (defaults to 0).
+  function run() external {
+    address toDoListAddress = _getToDoListAddress();
+    uint256 taskIndex = vm.envOr('TASK_INDEX', uint256(0));
+    deleteTask(toDoListAddress, taskIndex);
+  }
+
+  /// @notice Deletes a task by index on a deployed ToDoList contract.
+  function deleteTask(address toDoListAddress, uint256 taskIndex) public {
+    vm.startBroadcast();
+    ToDoList(toDoListAddress).deleteTask(taskIndex);
+    vm.stopBroadcast();
+    console.log('Deleted task index:', taskIndex);
   }
 }
