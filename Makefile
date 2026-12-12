@@ -15,3 +15,6 @@ get-task-local:
 
 create-task-local:
 	@forge script script/ToDoList.s.sol:CreateTask $(LOCAL_NETWORK_ARGS)
+
+code-coverage:
+	@forge coverage --report lcov && genhtml lcov.info --branch-coverage --output-dir coverage
