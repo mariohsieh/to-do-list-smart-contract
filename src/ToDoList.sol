@@ -3,32 +3,35 @@ pragma solidity ^0.9.0;
 
 // define task structure
 struct Task {
-  uint256 id;
+  // uint256 id;
   string content;
   bool isComplete;
-  uint256 timestamp;
+  uint256 createdAt;
+  uint256 updatedAt;
 }
 
 contract ToDoList {
   // keep track of total tasks created
-  uint256 private counter;
+  // uint256 private counter;
 
   // define an address => array of tasks mapping
   mapping(address => Task[]) private Users;
 
   constructor() {
     // initialize task counter
-    counter = 1;
+    // counter = 1;
   }
 
   function createTask(string calldata _content) external {
     // two different ways to set structs
     // Task memory newTask = Task(counter++, _content, false, block.timestamp);
+    uint256 timestamp = block.timestamp;
     Task memory newTask = Task({
-      id: counter++,
+      // id: counter++,
       content: _content,
       isComplete: false,
-      timestamp: block.timestamp
+      createdAt: timestamp,
+      updatedAt: timestamp
     });
 
     Users[msg.sender].push(newTask);
@@ -36,7 +39,7 @@ contract ToDoList {
 
   // get all tasks
   function getTasks() external view returns(Task[] memory) {
-    // use msg.sender addres to find array of tasks
+    // use msg.sender address to find array of tasks
     Task[] memory tasks = Users[msg.sender];
     return tasks;
   }
@@ -47,5 +50,26 @@ contract ToDoList {
     // then use taskIndex from function argument to locate task
     Task memory task = Users[msg.sender][_taskIndex];
     return task;
+  }
+
+  // toggle task status
+  function toggleStatus(uint256 _taskIndex) external {
+    // flip isComplete status
+    Users[msg.sender][_taskIndex].isComplete = !Users[msg.sender][_taskIndex].isComplete;
+    // set new updatedAt timestamp
+    Users[msg.sender][_taskIndex].updatedAt = block.timestamp;
+  }
+
+  // update task
+  function updateTask(uint256 _taskIndex, string calldata _content) external {
+    // update content from argument
+    Users[msg.sender][_taskIndex].content = _content;
+    // set new updatedAt timestamp
+    Users[msg.sender][_taskIndex].updatedAt = block.timestamp;
+  }
+
+  // delete task using task index
+  function deleteTask(uint256 _taskIndex) external {
+    delete Users[msg.sender][_taskIndex];
   }
 }
