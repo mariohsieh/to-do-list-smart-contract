@@ -22,3 +22,6 @@ docs/
 # test coverage
 lcov.info
 coverage/
+
+# misc
+.DS_Store
