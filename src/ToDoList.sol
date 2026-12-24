@@ -3,7 +3,7 @@ pragma solidity ^0.9.0;
 
 // define task structure
 struct Task {
-  // uint256 id;
+  uint256 id;
   string content;
   bool isComplete;
   uint createdAt;
@@ -12,14 +12,14 @@ struct Task {
 
 contract ToDoList {
   // keep track of total tasks created
-  // uint256 private counter;
+  uint256 private counter;
 
   // define an address => array of tasks mapping
   mapping(address => Task[]) private Tasks;
 
   constructor() {
     // initialize task counter
-    // counter = 1;
+    counter = 0;
   }
 
   function createTask(string calldata _content) external {
@@ -27,7 +27,7 @@ contract ToDoList {
     // Task memory newTask = Task(counter++, _content, false, block.timestamp);
     uint timestamp = block.timestamp;
     Task memory newTask = Task({
-      // id: counter++,
+      id: ++counter,
       content: _content,
       isComplete: false,
       createdAt: timestamp,
