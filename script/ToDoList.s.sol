@@ -21,6 +21,7 @@ abstract contract ToDoListScriptBase is Script {
   /// @notice Logs a Task struct in a readable format.
   function _logTask(uint256 index, Task memory task) internal pure {
     console.log('Task index:', index);
+    console.log('  id:', task.id);
     console.log('  content:', task.content);
     console.log('  isComplete:', task.isComplete);
     console.log('  createdAt:', task.createdAt);
