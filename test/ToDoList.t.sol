@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.9.0;
 
-import { Test, stdError } from "forge-std/Test.sol";
-import { Task, ToDoList } from "../src/ToDoList.sol";
+import { Test, stdError } from 'lib/forge-std/src/Test.sol';
+import { Task, ToDoList } from '../src/ToDoList.sol';
 
 contract ToDoListTest is Test {
   ToDoList public toDoList;
@@ -93,28 +93,67 @@ contract ToDoListTest is Test {
     toDoList.toggleStatus(0);
 
     vm.warp(2500);
-    toDoList.updateTask(0, "New content");
+    toDoList.updateTask(1, "New content");
 
     Task memory task = toDoList.getTask(0);
+    assertEq(task.id, 1);
     assertEq(task.content, "New content");
     assertTrue(task.isComplete);
     assertEq(task.createdAt, 1000);
     assertEq(task.updatedAt, 2500);
   }
 
-  function test_UpdateTask_RevertsWhenOutOfBounds() public {
-    vm.expectRevert(stdError.indexOOBError);
-    toDoList.updateTask(0, "Updated");
+  function test_UpdateTask_UpdatesMatchingTaskById() public {
+    vm.warp(1000);
+    toDoList.createTask("First");
+    toDoList.createTask("Second");
+
+    vm.warp(2000);
+    toDoList.updateTask(2, "Second updated");
+
+    Task memory first = toDoList.getTask(0);
+    assertEq(first.id, 1);
+    assertEq(first.content, "First");
+    assertEq(first.updatedAt, 1000);
+
+    Task memory second = toDoList.getTask(1);
+    assertEq(second.id, 2);
+    assertEq(second.content, "Second updated");
+    assertEq(second.updatedAt, 2000);
+  }
+
+  function test_UpdateTask_NoOpWhenIdNotFoundOrZero() public {
+    vm.warp(1000);
+    toDoList.updateTask(1, "Missing");
+    assertEq(toDoList.getTasks().length, 0);
+
+    toDoList.createTask("Existing");
+    toDoList.createTask("To delete");
+    toDoList.deleteTask(1);
+
+    vm.warp(2000);
+    toDoList.updateTask(999, "Non-existent");
+    toDoList.updateTask(0, "Should not touch deleted slot");
+
+    Task memory existing = toDoList.getTask(0);
+    assertEq(existing.content, "Existing");
+    assertEq(existing.updatedAt, 1000);
+
+    Task memory deleted = toDoList.getTask(1);
+    assertEq(deleted.id, 0);
+    assertEq(deleted.content, "");
+    assertEq(deleted.updatedAt, 0);
   }
 
   function testFuzz_UpdateTask(string calldata newContent) public {
     toDoList.createTask("Initial");
-    vm.warp(block.timestamp + 60);
-    toDoList.updateTask(0, newContent);
+    uint256 startTimestamp = vm.getBlockTimestamp();
+    vm.warp(startTimestamp + 60);
+    toDoList.updateTask(1, newContent);
 
     Task memory task = toDoList.getTask(0);
     assertEq(task.content, newContent);
-    assertEq(task.updatedAt, block.timestamp);
+    assertEq(task.updatedAt, startTimestamp + 60);
   }
 
   function test_DeleteTask() public {
