@@ -114,20 +114,20 @@ contract ToggleStatus is ToDoListScriptBase {
 }
 
 contract UpdateTask is ToDoListScriptBase {
-  /// @notice Updates a task's content using TODO_LIST_ADDRESS, TASK_INDEX (defaults to 0), and TASK_CONTENT (defaults to "Updated Task").
+  /// @notice Updates a task's content using TODO_LIST_ADDRESS, TASK_ID (defaults to 1), and TASK_CONTENT (defaults to "Updated Task").
   function run() external {
     address toDoListAddress = _getToDoListAddress();
-    uint256 taskIndex = vm.envOr('TASK_INDEX', uint256(0));
+    uint256 taskId = vm.envOr('TASK_ID', uint256(1));
     string memory content = vm.envOr('TASK_CONTENT', string('Updated Task'));
-    updateTask(toDoListAddress, taskIndex, content);
+    updateTask(toDoListAddress, taskId, content);
   }
 
   /// @notice Updates a task's content on a deployed ToDoList contract.
-  function updateTask(address toDoListAddress, uint256 taskIndex, string memory content) public {
+  function updateTask(address toDoListAddress, uint256 taskId, string memory content) public {
     vm.startBroadcast();
-    ToDoList(toDoListAddress).updateTask(taskIndex, content);
+    ToDoList(toDoListAddress).updateTask(taskId, content);
     vm.stopBroadcast();
-    console.log('Updated task index:', taskIndex);
+    console.log('Updated task id:', taskId);
     console.log('  content:', content);
   }
 }

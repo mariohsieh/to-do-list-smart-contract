@@ -6,8 +6,8 @@ struct Task {
   uint256 id;
   string content;
   bool isComplete;
-  uint createdAt;
-  uint updatedAt;
+  uint256 createdAt;
+  uint256 updatedAt;
 }
 
 contract ToDoList {
@@ -25,7 +25,7 @@ contract ToDoList {
   function createTask(string calldata _content) external {
     // two different ways to set structs
     // Task memory newTask = Task(counter++, _content, false, block.timestamp);
-    uint timestamp = block.timestamp;
+    uint256 timestamp = block.timestamp;
     Task memory newTask = Task({
       id: ++counter,
       content: _content,
@@ -61,11 +61,21 @@ contract ToDoList {
   }
 
   // update task
-  function updateTask(uint256 _taskIndex, string calldata _content) external {
-    // update content from argument
-    Tasks[msg.sender][_taskIndex].content = _content;
-    // set new updatedAt timestamp
-    Tasks[msg.sender][_taskIndex].updatedAt = block.timestamp;
+  function updateTask(uint256 _taskId, string calldata _content) external {
+    if (_taskId == 0) {
+      return;
+    }
+
+    Task[] memory tasks = Tasks[msg.sender];
+    uint256 tasksLength = tasks.length;
+    for (uint256 i = 0; i < tasksLength; i++) {
+      if (tasks[i].id == _taskId) {
+        tasks[i].content = _content;
+        tasks[i].updatedAt = block.timestamp;
+        Tasks[msg.sender][i] = tasks[i];
+        break;
+      }
+    }
   }
 
   // delete task using task index
